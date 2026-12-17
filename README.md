@@ -1,110 +1,57 @@
+# srv-caprover
 
-## CAPROVER on remote server. Case is used on Ubuntu
+Make commands to start [CapRover](https://caprover.com) on a remote Ubuntu server.
 
-**NOTE:** This service needs a static public ip.
+- For anyone who wants to set up CapRover (a self-hosted app platform) on their own server.
+- Wraps the `docker run` command for the `caprover/caprover` image in a Makefile.
 
-**NOTE:** Enable inbound ports 443 and 80 for all IPs.
+Status: old (2019), not maintained. Install steps are out of date. The official CapRover docs are the better starting point today.
 
-## Install Docker:
-[Get Docker CE for Ubuntu | Docker Documentation](https://docs.docker.com/install/linux/docker-ce/ubuntu/)
+Before you start:
+- The server needs a static public IP.
+- Allow inbound traffic on ports 80 and 443 from all IPs.
 
-```
-# Docker
-sudo apt-get update
+## Quick start
 
-sudo apt-get install \
-    apt-transport-https \
-    ca-certificates \
-    curl \
-    gnupg-agent \
-    software-properties-common
+1. Prepare the server: Docker, Make and npm. See [docs/server-setup.md](docs/server-setup.md).
+2. Clone the repo:
+   ```
+   git clone https://github.com/alialfredji/srv-caprover.git
+   cd srv-caprover
+   ```
+3. Create `.env.local` with your settings. Use `.env` as the example.
+4. Start CapRover:
+   ```
+   make run
+   ```
 
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+## Usage
 
-sudo apt-key fingerprint 0EBFCD88
+- `make run`: start the CapRover container.
+- `make stop`: leave the Docker swarm, which stops CapRover.
 
-sudo add-apt-repository \
-   "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
-   $(lsb_release -cs) \
-   stable"
-   
-sudo apt-get update
+Troubleshooting:
+- Set `BY_PASS_PROXY_CHECK='TRUE'` to skip the proxy check.
+- Pass the server's public IP with `MAIN_NODE_IP_ADDRESS='remote-server-public-ip'`.
 
-sudo apt-get install docker-ce docker-ce-cli containerd.io
+### Connect a domain
 
-sudo groupadd docker
-
-sudo gpasswd -a $USER docker
-
-newgrp docker
-
-docker run hello-world
-```
-
-## Install other needed modules
-
-#### Docker Compose:
-
-[From Docker docs](https://docs.docker.com/compose/install/)
-
-```
-sudo curl -L "https://github.com/docker/compose/releases/download/1.23.2/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-
-sudo chmod +x /usr/local/bin/docker-compose
-```
-
-#### HumbleClI
-
-```
-git clone https://github.com/marcopeg/humble-cli.git /home/ubuntu/.humble-cli
-
-sudo ln -s /home/ubuntu/.humble-cli/bin/humble.sh /usr/local/bin/humble
-```
-
-#### MakeCLI
-
-```
-sudo apt-get install make
-```
-
-#### Npm
-
-```
-sudo apt-get install npm
-```
-
-## Clone repo and run caprover swarm
-
-```
-git clone https://github.com/alialfredji/srv-caprover.git
-cd srv-caprover
-```
-
-and create `.env.local` with custom settings, see what is commented out in `.env`.
-
-Run caprover container: `make run`
-Stop caprover container: `make stop`
-
-
-Troubleshoots:
-- You can use env BY_PASS_PROXY_CHECK='TRUE' to skip proxy validation
-- Provide Public ip to container via env MAIN_NODE_IP_ADDRESS='remote-server-public-ip'
-
-## Connect domain for caprover
-
-Connect route domain from your cdn console
+In your DNS console, add:
 
 - TYPE: A record
-- HOST: *.something
-- POINTS TO: (IP address of remote server)
-- TTL: (doesn't matter)
+- HOST: `*.something`
+- POINTS TO: the IP address of your server
+- TTL: doesn't matter
 
-## Start caprover server setup
+### Finish the server setup
 
 ```
 sudo npm install -g caprover
-
 caprover serversetup
 ```
 
-OBS! In Question 2 of the `caprover serversetup` you need to pass in Internal IP of remote server
+In question 2 of `caprover serversetup`, enter the internal IP of the server.
+
+## Docs
+
+- [docs/server-setup.md](docs/server-setup.md): install Docker and the other tools on Ubuntu.
